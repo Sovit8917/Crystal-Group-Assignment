@@ -5,31 +5,26 @@ import { Badge } from "@/components/ui/primitives";
 import type { AiIntelligenceEnvelope } from "@/modules/insights/schema";
 
 type ChatEntry =
-  | { id: string; role: "user"; text: string }
-  | { id: string; role: "assistant"; result: AiIntelligenceEnvelope }
-  | { id: string; role: "error"; text: string };
+  | { id: string; role: "user"; text: string; time: string }
+  | { id: string; role: "assistant"; result: AiIntelligenceEnvelope; time: string }
+  | { id: string; role: "error"; text: string; time: string };
 
-function PetMascot({ size = 26 }: { size?: number }) {
+type PetMood = "idle" | "thinking" | "happy";
+
+function nowTime() {
+  return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function PetMascot({ size = 40, mood = "idle" }: { size?: number; mood?: PetMood }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <path
-        d="M16 3L26 10.5L22 27H10L6 10.5L16 3Z"
-        fill="url(#crystal-pet-grad)"
-        stroke="rgba(255,255,255,0.65)"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <circle cx="12.5" cy="15.5" r="1.6" fill="#0e1424" />
-      <circle cx="19.5" cy="15.5" r="1.6" fill="#0e1424" />
-      <path d="M13.5 19.5C14.8 20.8 17.2 20.8 18.5 19.5" stroke="#0e1424" strokeWidth="1.5" strokeLinecap="round" />
-      <defs>
-        <linearGradient id="crystal-pet-grad" x1="6" y1="3" x2="26" y2="27" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#e0f2fe" />
-          <stop offset="0.55" stopColor="#93c5fd" />
-          <stop offset="1" stopColor="#ffffff" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <img
+      src="/crystal-pet.jpg"
+      alt=""
+      width={size}
+      height={size}
+      className={`pet-photo pet-mood-${mood}`}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -49,6 +44,7 @@ export function AiPet({ role }: { role: "manager" | "employee" }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mood, setMood] = useState<PetMood>("idle");
   const [entries, setEntries] = useState<ChatEntry[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -75,8 +71,9 @@ export function AiPet({ role }: { role: "manager" | "employee" }) {
     if (q.length < 3 || busy) return;
 
     setInput("");
-    setEntries((prev) => [...prev, { id: crypto.randomUUID(), role: "user", text: q }]);
+    setEntries((prev) => [...prev, { id: crypto.randomUUID(), role: "user", text: q, time: nowTime() }]);
     setBusy(true);
+    setMood("thinking");
 
     try {
       const res = await fetch("/api/insights", {
@@ -88,19 +85,23 @@ export function AiPet({ role }: { role: "manager" | "employee" }) {
       if (!res.ok) {
         setEntries((prev) => [
           ...prev,
-          { id: crypto.randomUUID(), role: "error", text: json.error ?? "Could not answer right now." },
+          { id: crypto.randomUUID(), role: "error", text: json.error ?? "Could not answer right now.", time: nowTime() },
         ]);
+        setMood("idle");
       } else {
         setEntries((prev) => [
           ...prev,
-          { id: crypto.randomUUID(), role: "assistant", result: json.result as AiIntelligenceEnvelope },
+          { id: crypto.randomUUID(), role: "assistant", result: json.result as AiIntelligenceEnvelope, time: nowTime() },
         ]);
+        setMood("happy");
+        setTimeout(() => setMood("idle"), 2600);
       }
     } catch {
       setEntries((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), role: "error", text: "Network error. Check your connection and try again." },
+        { id: crypto.randomUUID(), role: "error", text: "Network error. Check your connection and try again.", time: nowTime() },
       ]);
+      setMood("idle");
     }
     setBusy(false);
   }
@@ -113,15 +114,22 @@ export function AiPet({ role }: { role: "manager" | "employee" }) {
         <section className="pet-panel" role="dialog" aria-label="Crystal Pet AI assistant">
           <header className="pet-head">
             <div className="pet-title">
-              <span className="pet-avatar" aria-hidden="true">
-                <PetMascot size={22} />
+              <span className="pet-habitat" aria-hidden="true">
+                <PetMascot size={38} mood={mood} />
               </span>
               <div>
-                <b>Crystal Pet AI</b>
+                <div className="row small-gap">
+                  <b>Crystal Pet AI</b>
+                  <span className="pet-live-dot" aria-hidden="true" />
+                </div>
                 <small>
-                  {role === "manager"
-                    ? "Ask about any employee by name or team"
-                    : "Your personal HR & performance assistant"}
+                  {busy
+                    ? "Looking through live records…"
+                    : mood === "happy"
+                      ? "Here is what I found!"
+                      : role === "manager"
+                        ? "Ask about any employee by name or team"
+                        : "Your personal HR companion"}
                 </small>
               </div>
             </div>
@@ -140,8 +148,8 @@ export function AiPet({ role }: { role: "manager" | "employee" }) {
               <div className="pet-welcome">
                 <p className="small">
                   {role === "manager"
-                    ? 'Hi! Ask me about any employee (e.g. "How is Sovit Sarbeswar Lenka doing?") or team attendance, goals, and reviews.'
-                    : "Hi! Ask me about your performance trend, goals, attendance, or leave."}
+                    ? 'Hi! I’m Crystal. Ask me about any employee (like "How is Sovit Sarbeswar Lenka doing?") or check team attendance, goals, and reviews.'
+                    : "Hi! I’m Crystal. Ask me about your performance trend, goals, attendance, or leave."}
                 </p>
                 <div className="preset-row">
                   {samples.map((s) => (
@@ -156,8 +164,9 @@ export function AiPet({ role }: { role: "manager" | "employee" }) {
             {entries.map((item) => {
               if (item.role === "user") {
                 return (
-                  <div key={item.id} className="pet-msg pet-msg-user">
-                    {item.text}
+                  <div key={item.id} className="pet-bubble-wrap pet-bubble-user">
+                    <div className="pet-msg pet-msg-user">{item.text}</div>
+                    <span className="pet-time">{item.time}</span>
                   </div>
                 );
               }
@@ -170,45 +179,48 @@ export function AiPet({ role }: { role: "manager" | "employee" }) {
               }
               const r = item.result;
               return (
-                <div key={item.id} className="pet-msg pet-msg-ai">
-                  <div className="row small-gap">
-                    {r.subjectName && <span className="badge">{r.subjectName}</span>}
-                    <Badge tone={r.confidence === "high" ? "good" : r.confidence === "medium" ? "normal" : "low"}>
-                      {r.confidence} confidence
-                    </Badge>
-                  </div>
-                  <p className="pet-headline">{r.headline}</p>
-                  <p className="small">{r.summary}</p>
-                  {r.metrics && r.metrics.length > 0 && (
-                    <div className="pet-metrics">
-                      {r.metrics.slice(0, 4).map((m, idx) => (
-                        <div key={idx}>
-                          <span>{m.label}</span>
-                          <b>{m.value}</b>
-                        </div>
-                      ))}
+                <div key={item.id} className="pet-bubble-wrap pet-bubble-ai">
+                  <div className="pet-msg pet-msg-ai">
+                    <div className="row small-gap">
+                      {r.subjectName && <span className="badge">{r.subjectName}</span>}
+                      <Badge tone={r.confidence === "high" ? "good" : r.confidence === "medium" ? "normal" : "low"}>
+                        {r.confidence} confidence
+                      </Badge>
                     </div>
-                  )}
-                  {r.nextSteps.length > 0 && (
-                    <ul className="ai-bullets small">
-                      {r.nextSteps.slice(0, 3).map((step, i) => (
-                        <li key={i}>{step}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <small className="muted">
-                    {r.sources.length} data source{r.sources.length === 1 ? "" : "s"} · Advises only
-                  </small>
+                    <p className="pet-headline">{r.headline}</p>
+                    <p className="small">{r.summary}</p>
+                    {r.metrics && r.metrics.length > 0 && (
+                      <div className="pet-metrics">
+                        {r.metrics.slice(0, 4).map((m, idx) => (
+                          <div key={idx}>
+                            <span>{m.label}</span>
+                            <b>{m.value}</b>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {r.nextSteps.length > 0 && (
+                      <ul className="ai-bullets small">
+                        {r.nextSteps.slice(0, 3).map((step, i) => (
+                          <li key={i}>{step}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <small className="muted">
+                      {r.sources.length} data source{r.sources.length === 1 ? "" : "s"} · Advises only
+                    </small>
+                  </div>
+                  <span className="pet-time">{item.time}</span>
                 </div>
               );
             })}
 
             {busy && (
-              <div className="pet-msg pet-msg-ai">
-                <div className="row small-gap">
-                  <span className="spinner dark" aria-hidden />
-                  <span className="small muted">Checking authorized records…</span>
+              <div className="pet-msg pet-msg-ai pet-typing-row">
+                <div className="pet-typing" aria-label="Crystal Pet is thinking">
+                  <i /> <i /> <i />
                 </div>
+                <span className="small muted">Checking authorized Supabase records…</span>
               </div>
             )}
           </div>
@@ -238,16 +250,33 @@ export function AiPet({ role }: { role: "manager" | "employee" }) {
         </section>
       )}
 
-      <button
-        type="button"
-        className="pet-fab"
-        aria-label={open ? "Close Crystal Pet AI" : "Open Crystal Pet AI"}
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <PetMascot size={26} />
-        <span className="hide-sm">Ask Crystal</span>
-      </button>
+      <div className="pet-launcher">
+        {!open && (
+          <button
+            type="button"
+            className="pet-speech"
+            onClick={() => setOpen(true)}
+            aria-label="Open Crystal Pet AI: May I help?"
+          >
+            <span className="pet-live-dot" aria-hidden="true" />
+            <span>May I help?</span>
+          </button>
+        )}
+        <button
+          type="button"
+          className={`pet-orb${open ? " open" : ""}`}
+          aria-label={open ? "Close Crystal Pet AI" : "Open Crystal Pet AI"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          onMouseEnter={() => !busy && setMood("happy")}
+          onMouseLeave={() => !busy && setMood("idle")}
+        >
+          <span className="pet-orb-float">
+            <PetMascot size={64} mood={open ? mood : busy ? "thinking" : mood} />
+          </span>
+          <span className="pet-orb-shadow" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }
