@@ -57,3 +57,39 @@ export function RevisionHistory({ revisions }: { revisions: ReviewRevision[] }) 
     </ul>
   );
 }
+
+/** Employee-facing feedback history: newest first, one entry per month. */
+export function FeedbackTimeline({ reviews, empty, children }: { reviews: Review[]; empty: string; children?: (r: Review) => ReactNode }) {
+  if (!reviews.length) return <EmptyState title="No feedback yet">{empty}</EmptyState>;
+  return (
+    <ol className="timeline">
+      {reviews.map((r) => {
+        const pct = toPct(overall(r));
+        return (
+          <li key={r.id}>
+            <span className={`tl-dot tone-${band(pct)}`} aria-hidden />
+            <article className="tl-card">
+              <header>
+                <div>
+                  <h3>{monthLabel(r.month, true)}</h3>
+                  <p className="muted small">Reviewed {dateTimeLabel(r.created_at)}</p>
+                </div>
+                <div className="row small-gap">
+                  <Badge tone={band(pct)}>{pct}% · {bandLabel(band(pct))}</Badge>
+                  <Badge tone={statusTone(r.status)}>{r.status}</Badge>
+                </div>
+              </header>
+              <div className="ratings">
+                <RatingBar label="Output quality" value={r.quality} />
+                <RatingBar label="Attendance" value={r.attendance} />
+                <RatingBar label="Teamwork" value={r.teamwork} />
+              </div>
+              <p className="comment">{r.comment}</p>
+              {children?.(r)}
+            </article>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

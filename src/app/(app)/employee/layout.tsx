@@ -2,9 +2,10 @@ import { AppShell } from "@/components/layout/app-shell";
 import { requireRole } from "@/modules/auth/session";
 
 const NAV = [
-  { href: "/employee", label: "Overview", icon: "dashboard" },
-  { href: "/employee/reviews", label: "My reviews", icon: "review" },
-  { href: "/employee/goals", label: "My goals", icon: "goal" },
+  { href: "/employee", label: "Home", icon: "dashboard" },
+  { href: "/employee/attendance", label: "Attendance", icon: "clock" },
+  { href: "/employee/leave", label: "Leave", icon: "calendar" },
+  { href: "/employee/reviews", label: "My feedback", icon: "review" },
   { href: "/employee/profile", label: "Profile", icon: "user" },
 ];
 

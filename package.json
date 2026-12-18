@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx --env-file=.env scripts/seed-manager.ts"
+    "seed": "tsx --env-file=.env.local scripts/seed-manager.ts",
+    "seed:demo": "tsx --env-file=.env scripts/seed-demo.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

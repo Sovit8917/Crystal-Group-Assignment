@@ -7,12 +7,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <span>Crystal People</span>
         </div>
         <div className="auth-copy">
-          <h2>Performance conversations that people trust.</h2>
-          <p>Monthly reviews, clear goals and honest insight in one secure workspace.</p>
+          <h2>Check in. Get feedback. See your progress.</h2>
+          <p>Daily attendance and monthly performance reviews for the Crystal Group team, in one place.</p>
           <ul className="auth-points">
-            <li>Structured monthly reviews</li>
-            <li>Goals with visible progress</li>
-            <li>Role-based, audited access</li>
+            <li>One-tap check-in and check-out</li>
+            <li>Monthly reviews on three clear scores</li>
+            <li>AI-assisted, manager-controlled feedback</li>
           </ul>
         </div>
         <p className="auth-foot">© Crystal People</p>

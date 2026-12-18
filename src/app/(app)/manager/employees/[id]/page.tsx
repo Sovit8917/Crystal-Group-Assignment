@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TrendChart } from "@/components/charts/charts";
 import { Alert, Avatar, Badge, Card, EmptyState, PageHeader, StatCard } from "@/components/ui/primitives";
-import { currentMonth, dateLabel, dateTimeLabel, monthLabel, today } from "@/core/utils/format";
+import { currentMonth, dateLabel, dateTimeLabel, durationLabel, monthLabel, today } from "@/core/utils/format";
+import { logsForMonth } from "@/modules/attendance/queries";
+import { summarise } from "@/modules/attendance/rules";
 import { band, bandLabel, dimensionAverages, goalStats, monthlyTrend, scorePct, trendDelta, visible } from "@/modules/analytics/compute";
 import { activityFor } from "@/modules/analytics/queries";
 import { requireRole } from "@/modules/auth/session";
@@ -26,7 +28,8 @@ export default async function EmployeeProfilePage({ params, searchParams }: { pa
   const person = await getTeamMember(db, id);
   if (!person) notFound();
 
-  const [reviews, goals, revisions, activity] = await Promise.all([reviewsFor(db, id), goalsFor(db, id), revisionsFor(db, id), activityFor(db, id)]);
+  const [reviews, goals, revisions, activity, logs] = await Promise.all([reviewsFor(db, id), goalsFor(db, id), revisionsFor(db, id), activityFor(db, id), logsForMonth(db, id, currentMonth())]);
+  const att = summarise(logs);
   const trend = monthlyTrend(reviews);
   const dims = dimensionAverages(reviews);
   const gs = goalStats(goals, today());
@@ -35,7 +38,7 @@ export default async function EmployeeProfilePage({ params, searchParams }: { pa
   return (
     <div className="stack-lg">
       <PageHeader
-        back={{ href: "/manager/employees", label: "Employees" }}
+        back={{ href: "/manager/employees", label: "Directory" }}
         title={person.full_name}
         description={
           <>
@@ -77,6 +80,9 @@ export default async function EmployeeProfilePage({ params, searchParams }: { pa
 
       <div className="grid-2-cards" id="review">
         <Card title="Monthly review" description="Rate output quality, attendance and teamwork from 1 to 5.">
+          <p className="alert alert-info">
+            Attendance in {monthLabel(currentMonth(), true)}: {att.days} day{att.days === 1 ? "" : "s"} present, {att.late} late, average day {att.avgMs === null ? "n/a" : durationLabel(att.avgMs)}.
+          </p>
           <ReviewForm employeeId={person.id} defaultMonth={currentMonth()} />
         </Card>
         <Card title="Goals" description="Set clear goals and track progress.">

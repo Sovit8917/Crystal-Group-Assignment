@@ -1,10 +1,10 @@
 # Crystal People
 
-HR and performance management platform: managers create and manage employee accounts, run monthly performance reviews, set goals, and see analytics and AI insights. Employees see only their own reviews, goals and reports.
+Internal tool for a small team (built for 20 people): employees check in and out each day and see their monthly scores and feedback; the manager sees who is in, reviews each person monthly, and gets AI help writing fair feedback. Everything is stored in Supabase.
 
 **Stack:** Next.js (App Router) · React · TypeScript · Supabase (Auth + Postgres + RLS) · Gemini. No separate backend: all server logic lives in Next.js server actions and route handlers.
 
-> This version was produced without running `npm install`, `next build` or tests. Run `npm run typecheck` and `npm run build` once before deploying and fix anything your environment flags.
+> Typechecks cleanly (`npm run typecheck`). Run `npm run build` once in your own environment before deploying; the build downloads the Inter font from Google Fonts.
 
 ## Quick start
 
@@ -13,8 +13,10 @@ HR and performance management platform: managers create and manage employee acco
    - `database/migrations/001_core.sql`
    - `database/migrations/002_platform.sql`
    - `database/migrations/003_enterprise.sql`
+   - `database/migrations/004_attendance.sql` (check-in / check-out)
+   - `database/migrations/005_attendance_leave.sql` (office timings, leave management, re-check-in & realtime)
 
-   *Already running the previous version?* You already have 001 and 002. Run **only 003**. It renames `job_title` to `designation`, adds account fields and tightens RLS. It is safe on existing data.
+   *Already running the previous version?* Run **005_attendance_leave.sql** in the Supabase SQL Editor. It is safe and idempotent on existing data.
 3. **Configure the environment:** copy `.env.example` to `.env.local` and fill it in.
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Project Settings → API.
    - `SUPABASE_SERVICE_ROLE_KEY`: the **secret / service-role** key. Server only; never prefix with `NEXT_PUBLIC_`.
@@ -24,9 +26,24 @@ HR and performance management platform: managers create and manage employee acco
    ```bash
    npm install
    npm run seed      # creates the first Manager; safe to run again
+npm run seed:demo # optional: 20 sample employees with reviews and check-ins (not for production)
    npm run dev
    ```
 5. Sign in at `http://localhost:3000/login` with the seeded Manager, then **Employees → Add employee**.
+
+### Demo login accounts
+
+After running `npm run seed` and `npm run seed:demo` (configured in `.env`), you can sign in with:
+
+| Role | Email | Password | Notes |
+| --- | --- | --- | --- |
+| **Manager** | `manager@crystalpeople.com` | `Manager@1234` | Full team dashboard, attendance, office timings, leave approvals & reviews |
+| **Employee** | `aarav.mehta@crystal.example` | `Crystal@1234` | Engineering · Developer |
+| **Employee** | `diya.sharma@crystal.example` | `Crystal@1234` | Design · Designer |
+| **Employee** | `rohan.iyer@crystal.example` | `Crystal@1234` | Sales · Account Executive |
+| **Employee** | `ananya.reddy@crystal.example` | `Crystal@1234` | Operations · Coordinator |
+
+> All 20 seeded demo employees use `<firstname>.<lastname>@crystal.example` with password `Crystal@1234`. Do not use these credentials in production.
 
 **Deploying (Vercel or similar):** add the same variables to the host. Run the seed once from your machine against the production project. Never expose the service-role key to the browser.
 
@@ -39,6 +56,11 @@ HR and performance management platform: managers create and manage employee acco
 
 | Area | What you get |
 | --- | --- |
+| Check in / out | Employees check in and out from their home screen with a live IST clock and running work-hours timer. Times come from the database clock, so they can't be back-dated. If someone clocks out by mistake, they can **Check in again** and resume their day with accumulated hours preserved. |
+| Office timings | Managers configure office start time (9:00 AM, 10:00 AM, etc. in IST), working hours per day, grace period, weekly holidays, and annual leave quotas. |
+| Attendance & Reports | Managers get a live attendance dashboard (Working, Checked out, Late, On leave, Absent) with employee/department filters, monthly attendance reports, and CSV export. |
+| Leave management | Employees apply for Casual, Sick, Earned, or Unpaid leave with automatic working-day calculation and status tracking. Managers approve/reject with notes and view the Team Leave Calendar. |
+| Real-time updates | Attendance logs, leave requests, and office timings sync live via Supabase Realtime. |
 | Accounts | Managers create Employees (name, email, temporary password, department, designation). Role and manager link are set by the server, never from the form. Edit profiles, deactivate or reactivate (sign-in is blocked at Supabase Auth and in RLS), reset passwords. Temporary passwords force a change at first sign-in. |
 | Access | Secure login and logout, role-based redirects, protected routes (proxy, server guards and RLS). Employees can only read their own published reviews, goals and notifications. |
 | Reviews | Monthly review with Output Quality, Attendance and Teamwork (1–5) and a comment. Draft, published, acknowledged workflow. Acknowledged reviews are locked. Every overwritten version is kept in history. |
@@ -49,6 +71,12 @@ HR and performance management platform: managers create and manage employee acco
 | Notifications | Written by database triggers (review published, acknowledged, new goal) and by account events. |
 | Reports | CSV export (own, one employee, or whole team; formula-injection safe) and a print-ready report page you save as PDF from the browser's print dialog. |
 
+## Screens
+
+- **Manager:** Home (team overview, who's in today, review cycle) · Directory · Reviews (monthly cycle) · Attendance (live dashboard, reports & CSV export, office timings) · Leave (approvals queue, history, team leave calendar).
+- **Employee:** Home (check in/out, latest score, score history, feedback timeline) · Attendance (monthly log & stats) · Leave (balances, apply leave, request status) · My feedback · Profile.
+- Goals and Analytics pages from the earlier version still exist at `/manager/goals`, `/manager/analytics` and `/employee/goals`, but are no longer in the menus. Delete those folders if you want them gone.
+
 ## Project structure
 
 ```
@@ -58,7 +86,7 @@ src/
   proxy.ts             session refresh + coarse route protection
   app/                 routes only: (auth) login, (app) manager + employee, (print) reports, api
   core/                config (env), db (provider switch + Supabase clients), shared helpers
-  modules/             auth · employees · reviews · goals · notifications · analytics · insights · reports · audit
+  modules/             auth · attendance · employees · reviews · goals · notifications · analytics · insights · reports · audit
                        each owns its schemas (zod), queries, server actions and feature components
   components/          design system (ui), charts (server-rendered SVG), layout shell
 ```

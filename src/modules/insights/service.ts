@@ -1,7 +1,9 @@
 import "server-only";
 import type { Db, Goal, Profile, Review } from "@/core/db/types";
-import { today } from "@/core/utils/format";
+import { currentMonth, today } from "@/core/utils/format";
 import { dimensionAverages, distribution, departmentStats, goalStats, monthlyTrend, overall, trendDelta, visible, cycleFor } from "@/modules/analytics/compute";
+import { logsForMonth } from "@/modules/attendance/queries";
+import { summarise } from "@/modules/attendance/rules";
 import { generateInsight } from "./gemini";
 import type { Insight, InsightRequest } from "./schema";
 
@@ -14,7 +16,7 @@ const RULES = [
 
 const r1 = (n: number | null) => (n === null ? null : Math.round(n * 10) / 10);
 
-function employeeFacts(person: Profile, reviews: Review[], goals: Goal[]) {
+function employeeFacts(person: Profile, reviews: Review[], goals: Goal[], att: { days: number; late: number; avgHours: number | null }) {
   const rs = visible(reviews);
   const trend = monthlyTrend(rs, 12);
   const dims = dimensionAverages(rs);
@@ -28,6 +30,7 @@ function employeeFacts(person: Profile, reviews: Review[], goals: Goal[]) {
       .sort((a, b) => b.month.localeCompare(a.month))
       .slice(0, 4)
       .map((r) => ({ month: r.month.slice(0, 7), score: r1(overall(r)), comment: r.comment.slice(0, 600) })),
+    attendanceThisMonth: att,
     goals: { ...goalStats(goals, today()), items: goals.slice(0, 8).map((g) => ({ title: g.title.slice(0, 120), due: g.due, progress: g.progress })) },
   };
 }
@@ -44,7 +47,7 @@ export async function buildInsight(args: { db: Db; me: Profile; req: InsightRequ
     const t = (team ?? []) as Profile[];
     const rs = (reviews ?? []) as Review[];
     if (!visible(rs).length) throw new NoDataError("Publish at least one review to generate team insights.");
-    const month = new Date().toISOString().slice(0, 7);
+    const month = currentMonth();
     const trend = monthlyTrend(rs, 12);
     const facts = {
       employees: t.length,
@@ -70,7 +73,8 @@ export async function buildInsight(args: { db: Db; me: Profile; req: InsightRequ
     db.from("reviews").select("*").eq("employee_id", employeeId),
     db.from("goals").select("*").eq("employee_id", employeeId),
   ]);
-  const facts = employeeFacts(person as Profile, (reviews ?? []) as Review[], (goals ?? []) as Goal[]);
+  const a = summarise(await logsForMonth(db, employeeId, currentMonth()).catch(() => []));
+  const facts = employeeFacts(person as Profile, (reviews ?? []) as Review[], (goals ?? []) as Goal[], { days: a.days, late: a.late, avgHours: a.avgMs === null ? null : r1(a.avgMs / 3600000) });
 
   if (req.kind === "draft") {
     if (me.role !== "manager") throw new NoDataError("Only managers can check drafts.");

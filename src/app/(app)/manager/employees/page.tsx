@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar, Badge, Card, EmptyState, PageHeader, statusTone } from "@/components/ui/primitives";
-import { currentMonth, dateLabel } from "@/core/utils/format";
+import { currentMonth, todayLocal } from "@/core/utils/format";
+import { logsForDay } from "@/modules/attendance/queries";
+import { DayBadge } from "@/modules/attendance/views";
 import { band, bandLabel, cycleFor, latestPerEmployee, overall, toPct } from "@/modules/analytics/compute";
 import { loadTeamData } from "@/modules/analytics/queries";
 import { requireRole } from "@/modules/auth/session";
@@ -14,7 +16,8 @@ type Search = { q?: string; department?: string; status?: string; account?: stri
 export default async function EmployeesPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { db } = await requireRole("manager");
   const { q = "", department = "", status = "", account = "", page = "1" } = await searchParams;
-  const { team, reviews } = await loadTeamData(db);
+  const [{ team, reviews }, todayLogs] = await Promise.all([loadTeamData(db), logsForDay(db, todayLocal())]);
+  const inToday = new Map(todayLogs.map((l) => [l.employee_id, l]));
   const cycle = cycleFor(team, reviews, currentMonth());
   const latest = latestPerEmployee(reviews);
   const departments = [...new Set(team.map((t) => t.department).filter((d): d is string => Boolean(d)))].sort();
@@ -39,7 +42,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   return (
     <div className="stack-lg">
       <PageHeader
-        title="Employees"
+        title="Employee directory"
         description={`${team.length} team member${team.length === 1 ? "" : "s"}`}
         actions={
           <Link className="btn btn-primary" href="/manager/employees/new">
@@ -94,12 +97,11 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
                 <thead>
                   <tr>
                     <th>Employee</th>
-                    <th>Designation</th>
                     <th>Department</th>
-                    <th>Joined</th>
+                    <th>Today</th>
                     <th>Latest score</th>
                     <th>This month</th>
-                    <th>Account</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
@@ -113,18 +115,17 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
                             <Avatar name={t.full_name} />
                             <span>
                               <b>{t.full_name}</b>
-                              <small>{t.email}</small>
+                              <small>{t.designation ?? t.email}</small>{!t.is_active && <Badge tone="neutral">Deactivated</Badge>}
                             </span>
                           </Link>
                         </td>
-                        <td>{t.designation ?? "–"}</td>
                         <td>{t.department ?? "–"}</td>
-                        <td>{t.joined_on ? dateLabel(t.joined_on) : "–"}</td>
+                        <td>{t.is_active ? <DayBadge log={inToday.get(t.id)} /> : "–"}</td>
                         <td>{pct === null ? <span className="muted">No score</span> : <Badge tone={band(pct)}>{pct}% · {bandLabel(band(pct))}</Badge>}</td>
                         <td>
                           <Badge tone={statusTone(cycle.state(t.id))}>{cycle.state(t.id)}</Badge>
                         </td>
-                        <td>{t.is_active ? <Badge tone="good">Active</Badge> : <Badge tone="neutral">Deactivated</Badge>}</td>
+                                                <td className="right">{t.is_active && <Link className="btn btn-secondary" href={`/manager/employees/${t.id}#review`}>Review</Link>}</td>
                       </tr>
                     );
                   })}

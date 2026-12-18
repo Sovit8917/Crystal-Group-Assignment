@@ -46,7 +46,7 @@ export function SubmitButton({
 }: {
   children: ReactNode;
   pending?: string;
-  variant?: "primary" | "secondary" | "danger" | "ghost";
+  variant?: "primary" | "secondary" | "danger" | "ghost" | "light" | "outline-light";
   name?: string;
   value?: string;
   onClick?: () => void;

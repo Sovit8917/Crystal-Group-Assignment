@@ -11,7 +11,7 @@ const SERIES = [
 /** Monthly rating trend on a 1–5 scale. Pure SVG, rendered on the server. */
 export function TrendChart({ points, detailed = true }: { points: TrendPoint[]; detailed?: boolean }) {
   if (points.length === 0) return null;
-  const W = 640, H = 260, L = 34, R = 16, T = 14, B = 34;
+  const W = 640, H = 260, L = 34, R = 28, T = 14, B = 34;
   const x = (i: number) => (points.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (points.length - 1));
   const y = (v: number) => T + ((5 - v) * (H - T - B)) / 4;
   const shown = detailed ? SERIES : SERIES.slice(0, 1);

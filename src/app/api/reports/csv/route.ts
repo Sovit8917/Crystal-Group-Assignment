@@ -1,3 +1,4 @@
+import { todayLocal } from "@/core/utils/format";
 import { getApiSession } from "@/modules/auth/session";
 import { overall, toPct } from "@/modules/analytics/compute";
 import { toCsv } from "@/modules/reports/csv";
@@ -36,7 +37,7 @@ export async function GET(req: Request) {
   return new Response(toCsv(HEADERS, rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${name}-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="${name}-${todayLocal()}.csv"`,
       "Cache-Control": "no-store",
     },
   });
