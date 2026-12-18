@@ -6,16 +6,21 @@ import { Icon } from "@/components/ui/icons";
 import { Avatar } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/form";
 import { NavLinks } from "./nav-links";
+import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
 
 export function AppShell({ me, nav, children }: { me: Profile; nav: { href: string; label: string; icon: string }[]; children: ReactNode }) {
+  const homeHref = me.role === "manager" ? "/manager" : "/employee";
+  const roleLabel = me.designation ?? (me.role === "manager" ? "Manager" : "Employee");
+  const workspaceLabel = me.role === "manager" ? "Manager workspace" : "Employee workspace";
+
   return (
     <div className="shell">
       <a href="#content" className="skip">
         Skip to content
       </a>
       <aside className="sidebar">
-        <Link href={me.role === "manager" ? "/manager" : "/employee"} className="brand">
+        <Link href={homeHref} className="brand">
           <i aria-hidden />
           <span>
             Crystal People
@@ -24,18 +29,31 @@ export function AppShell({ me, nav, children }: { me: Profile; nav: { href: stri
         </Link>
         <NavLinks items={nav} />
         <div className="sidebar-foot">
-          <span className="workspace-chip">{me.role === "manager" ? "Manager workspace" : "Employee workspace"}</span>
+          <span className="workspace-chip">{workspaceLabel}</span>
         </div>
       </aside>
       <div className="main-col">
         <header className="topbar">
+          <div className="topbar-left">
+            <MobileNav
+              homeHref={homeHref}
+              fullName={me.full_name}
+              roleLabel={roleLabel}
+              workspaceLabel={workspaceLabel}
+              nav={nav}
+            />
+            <Link href={homeHref} className="brand topbar-brand">
+              <i aria-hidden />
+              <span>Crystal People</span>
+            </Link>
+          </div>
           <div className="topbar-right">
             <NotificationBell />
             <div className="user">
               <Avatar name={me.full_name} />
               <span>
                 <b>{me.full_name}</b>
-                <small>{me.designation ?? (me.role === "manager" ? "Manager" : "Employee")}</small>
+                <small>{roleLabel}</small>
               </span>
               <form action={logout}>
                 <SubmitButton variant="ghost" pending="Signing out…">

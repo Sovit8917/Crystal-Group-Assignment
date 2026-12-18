@@ -25,6 +25,10 @@ export default function Loading() {
       </aside>
       <div className="main-col">
         <header className="topbar" aria-hidden>
+          <div className="topbar-left">
+            <i className="sk sk-bell sk-menu-btn" />
+            <i className="sk sk-brand-pill" />
+          </div>
           <div className="topbar-right">
             <i className="sk sk-bell" />
             <div className="user">
