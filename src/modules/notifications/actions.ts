@@ -8,3 +8,9 @@ export async function markAllRead(): Promise<void> {
   if (error) throw new Error("Could not update notifications.");
   revalidatePath("/", "layout");
 }
+
+export async function markNotificationRead(id: string): Promise<void> {
+  const { db, me } = await requireSession({ allowPasswordChange: true });
+  await db.from("notifications").update({ read: true }).eq("id", id).eq("user_id", me.id);
+  revalidatePath("/", "layout");
+}

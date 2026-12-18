@@ -349,8 +349,12 @@ tbody tr:last-child td { border-bottom: 0; }
 @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 .bell-head { display: flex; justify-content: space-between; align-items: center; }
 .bell-panel ul { display: grid; gap: 2px; }
-.bell-panel li { padding: 10px 12px; border-radius: 10px; display: grid; gap: 2px; font-size: 0.86rem; }
+.bell-panel li { border-radius: 10px; font-size: 0.86rem; transition: background 0.15s; }
+.bell-panel li:hover { background: var(--c-hover); }
 .bell-panel li.unread { background: var(--c-brand-50); font-weight: 550; box-shadow: inset 3px 0 0 var(--c-brand); }
+.bell-panel li.unread:hover { background: color-mix(in srgb, var(--c-brand-50) 80%, var(--c-hover)); }
+.bell-item-link { display: grid; gap: 2px; padding: 10px 12px; color: var(--c-ink); border-radius: 10px; }
+.bell-item-link:hover { text-decoration: none; color: var(--c-ink); }
 
 /* Feature pieces */
 .cycle { display: grid; gap: 10px; }

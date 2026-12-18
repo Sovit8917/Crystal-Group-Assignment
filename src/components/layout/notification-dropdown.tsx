@@ -1,5 +1,31 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import Link from "next/link";
+import { markNotificationRead } from "@/modules/notifications/actions";
+
+export function NotificationItemLink({
+  id,
+  href,
+  read,
+  children,
+}: {
+  id: string;
+  href: string;
+  read: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="bell-item-link"
+      onClick={() => {
+        if (!read) void markNotificationRead(id);
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
 
 export function NotificationDropdown({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
@@ -24,7 +50,15 @@ export function NotificationDropdown({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <details ref={ref} className="bell">
+    <details
+      ref={ref}
+      className="bell"
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a")) {
+          if (ref.current) ref.current.open = false;
+        }
+      }}
+    >
       {children}
     </details>
   );
