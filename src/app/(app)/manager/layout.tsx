@@ -3,6 +3,7 @@ import { requireRole } from "@/modules/auth/session";
 
 const NAV = [
   { href: "/manager", label: "Home", icon: "dashboard" },
+  { href: "/manager/ai", label: "AI Intelligence", icon: "sparkles" },
   { href: "/manager/employees", label: "Directory", icon: "users" },
   { href: "/manager/reviews", label: "Reviews", icon: "review" },
   { href: "/manager/attendance", label: "Attendance", icon: "clock" },

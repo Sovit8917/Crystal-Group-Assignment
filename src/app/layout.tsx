@@ -7,6 +7,7 @@ const font = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap
 export const metadata: Metadata = {
   title: { default: "Crystal People", template: "%s · Crystal People" },
   description: "HR and performance management",
+  icons: { icon: "/crystal-logo-black-1.CW5iOGs0.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

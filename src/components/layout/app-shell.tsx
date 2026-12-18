@@ -20,12 +20,9 @@ export function AppShell({ me, nav, children }: { me: Profile; nav: { href: stri
         Skip to content
       </a>
       <aside className="sidebar">
-        <Link href={homeHref} className="brand">
-          <i aria-hidden />
-          <span>
-            Crystal People
-            <small>Performance platform</small>
-          </span>
+        <Link href={homeHref} className="brand brand-stack">
+          <img src="/crystal-logo-black-1.CW5iOGs0.png" alt="Crystal" className="brand-logo" />
+          <small>Crystal People · Performance platform</small>
         </Link>
         <NavLinks items={nav} />
         <div className="sidebar-foot">
@@ -43,8 +40,7 @@ export function AppShell({ me, nav, children }: { me: Profile; nav: { href: stri
               nav={nav}
             />
             <Link href={homeHref} className="brand topbar-brand">
-              <i aria-hidden />
-              <span>Crystal People</span>
+              <img src="/crystal-logo-black-1.CW5iOGs0.png" alt="Crystal People" className="brand-logo brand-logo-sm" />
             </Link>
           </div>
           <div className="topbar-right">

@@ -14,6 +14,7 @@ const PATHS: Record<string, React.ReactNode> = {
   logout: <><path d="M10 4H5v16h5" /><path d="M15 8l4 4-4 4M19 12H9" /></>,
   menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
   close: <><path d="M18 6 6 18M6 6l12 12" /></>,
+  sparkles: <><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" /><path d="M19 3v4M21 5h-4M5 17v2M6 18H4" /></>,
 };
 
 export type IconName = keyof typeof PATHS;

@@ -4,12 +4,9 @@ export default function Loading() {
   return (
     <div className="shell">
       <aside className="sidebar" aria-hidden>
-        <div className="brand">
-          <i aria-hidden />
-          <span>
-            Crystal People
-            <small>Performance platform</small>
-          </span>
+        <div className="brand brand-stack">
+          <img src="/crystal-logo-black-1.CW5iOGs0.png" alt="Crystal" className="brand-logo" />
+          <small>Crystal People · Performance platform</small>
         </div>
         <nav className="sk-nav">
           {Array.from({ length: 5 }, (_, i) => (

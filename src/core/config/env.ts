@@ -32,5 +32,8 @@ export function serviceRoleKey() {
 }
 
 export function geminiEnv() {
-  return { apiKey: process.env.GEMINI_API_KEY ?? "", model: process.env.GEMINI_MODEL || "gemini-3.8-flash" };
+  return {
+    apiKey: process.env.GEMINI_API_KEY ?? "",
+    model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  };
 }

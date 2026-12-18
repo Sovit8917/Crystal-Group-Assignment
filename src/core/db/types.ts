@@ -91,3 +91,19 @@ export type LeaveRequest = {
   created_at: string;
   updated_at: string;
 };
+
+export type AiInsightRecord = {
+  id: string;
+  actor_id: string;
+  role: Role;
+  capability: string;
+  subject_employee_id: string | null;
+  cache_key: string;
+  input_summary: Record<string, unknown>;
+  output: unknown;
+  model: string;
+  confidence: "high" | "medium" | "low";
+  sources: { label: string; detail: string; count?: number }[];
+  created_at: string;
+  expires_at: string;
+};

@@ -134,12 +134,9 @@ export function MobileNav({ homeHref, fullName, roleLabel, workspaceLabel, nav }
         <div ref={scrollerRef} className="Drawer-scroller">
           <div ref={sheetRef} className="Drawer-sheet">
             <div className="Drawer-head">
-              <Link href={homeHref} className="brand" onClick={closeDrawer}>
-                <i aria-hidden />
-                <span>
-                  Crystal People
-                  <small>Performance platform</small>
-                </span>
+              <Link href={homeHref} className="brand brand-stack" onClick={closeDrawer}>
+                <img src="/crystal-logo-black-1.CW5iOGs0.png" alt="Crystal" className="brand-logo" />
+                <small>Crystal People · Performance platform</small>
               </Link>
               <button
                 type="button"
