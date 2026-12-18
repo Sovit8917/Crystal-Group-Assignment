@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/form";
 import { NavLinks } from "./nav-links";
 import { MobileNav } from "./mobile-nav";
+import { AiPet } from "./ai-pet";
 import { NotificationBell } from "./notification-bell";
 
 export function AppShell({ me, nav, children }: { me: Profile; nav: { href: string; label: string; icon: string }[]; children: ReactNode }) {
@@ -62,6 +63,7 @@ export function AppShell({ me, nav, children }: { me: Profile; nav: { href: stri
         </header>
         <main id="content">{children}</main>
       </div>
+      <AiPet role={me.role} />
     </div>
   );
 }

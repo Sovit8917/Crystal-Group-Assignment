@@ -341,7 +341,35 @@ export async function runAiCapability(args: {
 
   const month = req.month ?? currentMonth();
   const compareMonth = req.compareMonth ?? prevMonth(month);
-  const targetEmployeeId = me.role === "employee" ? me.id : (req.employeeId ?? null);
+  let targetEmployeeId = me.role === "employee" ? me.id : (req.employeeId ?? null);
+
+  // If a manager asks Crystal AI about a specific employee by name without using the dropdown,
+  // resolve the employee from authorized Supabase profiles automatically.
+  if (me.role === "manager" && !targetEmployeeId && req.capability === "ask_crystal" && req.question) {
+    const qLower = req.question.toLowerCase();
+    const { data: roster } = await db
+      .from("profiles")
+      .select("id, full_name")
+      .eq("role", "employee")
+      .eq("is_active", true);
+    const employeesList = (roster ?? []) as { id: string; full_name: string }[];
+    const exactMatch = employeesList.find((e) => qLower.includes(e.full_name.toLowerCase()));
+    if (exactMatch) {
+      targetEmployeeId = exactMatch.id;
+    } else {
+      const scored = employeesList
+        .map((e) => {
+          const tokens = e.full_name.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
+          const hits = tokens.filter((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(qLower)).length;
+          return { id: e.id, hits };
+        })
+        .filter((x) => x.hits > 0)
+        .sort((a, b) => b.hits - a.hits);
+      if (scored.length === 1 || (scored.length > 1 && scored[0]!.hits > scored[1]!.hits)) {
+        targetEmployeeId = scored[0]!.id;
+      }
+    }
+  }
 
   const cacheKey = makeCacheKey({
     capability: req.capability,

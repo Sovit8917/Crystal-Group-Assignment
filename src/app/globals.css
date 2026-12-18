@@ -650,3 +650,32 @@ tbody tr:last-child td { border-bottom: 0; }
   .ai-controls { position: static; }
   .ai-cap-grid { max-height: none; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
 }
+
+/* ───────── Floating Crystal Pet AI ───────── */
+.pet-root { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: grid; justify-items: end; gap: 12px; }
+.pet-fab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--c-brand) 40%, transparent); background: linear-gradient(135deg, var(--c-brand), #4f46e5); color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 10px 28px -6px rgb(47 91 234 / 0.5); transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease); }
+.pet-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -6px rgb(47 91 234 / 0.6); }
+.pet-panel { width: min(390px, calc(100dvw - 24px)); max-height: min(560px, 76dvh); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; overflow: hidden; animation: pop 0.18s var(--ease) both; transform-origin: bottom right; }
+.pet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--c-line); background: var(--c-surface-2); }
+.pet-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pet-title b { display: block; font-size: 0.92rem; line-height: 1.2; }
+.pet-avatar { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: linear-gradient(135deg, var(--c-brand), #4f46e5); }
+.pet-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--c-line); background: var(--c-surface); color: var(--c-ink-2); display: grid; place-items: center; cursor: pointer; }
+.pet-close:hover { background: var(--c-hover); color: var(--c-ink); }
+.pet-thread { flex: 1; overflow-y: auto; padding: 14px; display: grid; gap: 10px; align-content: start; }
+.pet-welcome { display: grid; gap: 10px; padding: 12px; border-radius: var(--radius-sm); background: var(--c-surface-2); border: 1px solid var(--c-line); }
+.pet-msg { padding: 10px 12px; border-radius: 12px; display: grid; gap: 6px; }
+.pet-msg-user { justify-self: end; max-width: 86%; background: var(--c-brand); color: #fff; font-size: 0.88rem; }
+.pet-msg-ai { justify-self: stretch; background: var(--c-surface-2); border: 1px solid var(--c-line); }
+.pet-headline { font-weight: 620; font-size: 0.9rem; color: var(--c-ink); }
+.pet-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pet-metrics > div { padding: 6px 8px; border-radius: 8px; background: var(--c-surface); border: 1px solid var(--c-line); display: grid; gap: 1px; }
+.pet-metrics span { font-size: 0.7rem; color: var(--c-mute); }
+.pet-metrics b { font-size: 0.86rem; }
+.pet-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--c-line); background: var(--c-surface); }
+.pet-form input { flex: 1; min-width: 0; padding: 8px 10px; }
+.pet-form .btn { padding: 8px 14px; }
+@media (max-width: 560px) {
+  .pet-root { right: 12px; bottom: 12px; }
+  .pet-fab { padding: 10px 12px; }
+}
